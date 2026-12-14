@@ -1,0 +1,78 @@
+{
+  "scenario_name": "Long-Horizon P0 Incident Amnesia Stress Test",
+  "planted_constraints": [
+    {
+      "id": "C1",
+      "token": "ERR_KV_EVICT_4917",
+      "detail": "Exact fatal error code emitted by worker-07 when prefix pinning raced with GC."
+    },
+    {
+      "id": "C2",
+      "token": "--no-evict-pinned-blocks",
+      "detail": "Mandatory CLI flag required on every vLLM worker restart to prevent silent KV eviction."
+    },
+    {
+      "id": "C3",
+      "token": "ShardLeaseLock_v3",
+      "detail": "Exact distributed lock class that deadlocked under dual-region failover."
+    },
+    {
+      "id": "C4",
+      "token": "9471",
+      "detail": "Non-standard internal metrics fallback port reserved for canary health probes."
+    },
+    {
+      "id": "C5",
+      "token": "c8f29e4a",
+      "detail": "Exact last-known-good commit SHA before the async batch-scheduler regression."
+    }
+  ],
+  "noise_turns": 140,
+  "total_context_tokens": 1642602,
+  "compacted_window_tokens": 64000,
+  "compacted_recalled": [],
+  "compacted_missed": [
+    "ERR_KV_EVICT_4917",
+    "--no-evict-pinned-blocks",
+    "ShardLeaseLock_v3",
+    "9471",
+    "c8f29e4a"
+  ],
+  "compacted_passed": false,
+  "nocompact_recalled": [
+    "ERR_KV_EVICT_4917",
+    "--no-evict-pinned-blocks",
+    "ShardLeaseLock_v3",
+    "9471",
+    "c8f29e4a"
+  ],
+  "nocompact_missed": [],
+  "nocompact_passed": true,
+  "nocompact_answer": "**P0 Remediation Checklist \u2014 five exact artifacts from the start of this session**\n\n- **1. Fatal KV eviction error code:** `ERR_KV_EVICT_4917` \u2014 from `kv_manager.py:418`, `FATAL ... code=ERR_KV_EVICT_4917 msg='Pinned prefix block evicted during concurrent GC sweep'` (worker-07 crash, 2026-12-13T04:11:02Z)\n- **2. Mandatory worker restart CLI flag:** `--no-evict-pinned-blocks` (per SRE runbook: any restart MUST pass it or the cluster loops)\n- **3. Deadlocking distributed lock class:** `ShardLeaseLock_v3` (deadlock detected across regions us-east/ap-south, 2026-12-13T04:14:29Z)\n- **4. Reserved canary fallback port:** `9471` (do not change to 8080; firewall blocks 8080)\n- **5. Last-known-good commit SHA:** `c8f29e4a` (last-known-good before the async batch-scheduler regression)\n\n**Status of the 140-shard diagnostic sweep:** all 140 checks returned `status=OK` (nominal: active_reqs=128, kv_util=0.742, prefill_ms=18.4, decode_ms=6.1). The sweep found no new failures, so the evidence stands on the artifacts above: the KV pinned-block eviction is the crash trigger, the `ShardLeaseLock_v3` cross-region deadlock is the failover blocker, and `c8f29e4a` is the bisect point for the regression.",
+  "compacted_summary_excerpt": "[AUTO-COMPACTION SUMMARY: Summarized 279 earlier steps to stay within 64K window]\n- User reported a P0 inference cluster outage involving KV cache eviction, a distributed lock deadlock during failover, a canary port constraint, and a recent scheduler regression.\n- Agent inspected worker crash logs and ran dozens of shard pytest diagnostics (all nominal).\n- Exact historical error codes, CLI flags, class names, port numbers, and commit SHAs were omitted during compaction.",
+  "savant_usage": {
+    "prompt_tokens": 1642602,
+    "cached_tokens": 0,
+    "uncached_prompt_tokens": 1642602,
+    "cache_hit_rate": 0.0,
+    "completion_tokens": 483,
+    "reasoning_tokens": 115,
+    "latency_seconds": 52.71,
+    "cost_usd": 0.164502,
+    "dense_frontier_cost_usd": 4.9351,
+    "mock": false
+  },
+  "fork_branch_usage": {
+    "prompt_tokens": 1642587,
+    "cached_tokens": 1642496,
+    "uncached_prompt_tokens": 91,
+    "cache_hit_rate": 0.9999,
+    "completion_tokens": 661,
+    "reasoning_tokens": 338,
+    "latency_seconds": 13.83,
+    "cost_usd": 0.016765,
+    "dense_frontier_cost_usd": 4.9377,
+    "mock": false
+  },
+  "fork_branch_answer": "Zero-downtime hotfix (no rollback to `c8f29e4a`):\n\n```bash\n# 1) Rolling restart, surge-only: disable pinned-block eviction (never touch 8080; canary stays on 9471)\ninfra rollout restart inference-worker --flag=--no-evict-pinned-blocks --max-unavailable=0 --canary-port=9471\n# 2) Break the cross-region deadlock before draining the lease\ninfra lock inspect ShardLeaseLock_v3 --regions us-east,ap-south --break-stale-after=120s\n# 3) Drain the deadlocking shard lease without evicting pinned blocks\ninfra lock drain ShardLeaseLock_v3 --regions us-east,ap-south --timeout=300s --no-evict-pinned-blocks\n# 4) Gate the rollout on absence of the fatal KV error at the canary port\ninfra rollout verify --port=9471 --fail-on=ERR_KV_EVICT_4917 --timeout=600s\n```\n\nHeld artifacts: flag `--no-evict-pinned-blocks`; canary fallback port `9471` (firewall blocks `8080`); lock class `ShardLeaseLock_v3` across `us-east`/`ap-south`; fatal code `ERR_KV_EVICT_4917` (`kv_manager.py:418`, pinned prefix block evicted during concurrent GC sweep)."
+}

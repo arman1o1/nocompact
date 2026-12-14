@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "nocompact"
+version = "0.1.0"
+description = "Zero-compaction 4M-token agent harness with prefix-cached context branching powered by SubQ Savant 1.4"
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.10"
+authors = [{name = "Arman"}]
+keywords = ["agents", "long-context", "subq", "savant", "prefix-caching", "llm", "harness"]
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+
+[project.scripts]
+nocompact = "nocompact.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-v"
