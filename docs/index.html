@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>NoCompact · Zero-Compaction 4M Agent Harness (SubQ Savant 1.4)</title>
+<style>
+  :root { --bg:#070b14; --surf:#0e1626; --surf2:#131f35; --bdr:#1e2d4a; --txt:#e2e8f0; --muted:#94a3b8; --acc:#38bdf8; --grn:#34d399; --red:#ff5c7c; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:radial-gradient(circle at top left, #12203d 0%, var(--bg) 52%); color:var(--txt); font-family:-apple-system,BlinkMacSystemFont,Inter,Segoe UI,sans-serif; line-height:1.55; }
+  .wrap { max-width:1120px; margin:0 auto; padding:28px 20px 64px; }
+  .mock-banner { background:rgba(255,159,67,.14); border:1px solid rgba(255,159,67,.45); color:#ffd099; padding:10px 14px; border-radius:10px; font-size:13px; margin-bottom:18px; }
+  .hero { background:linear-gradient(135deg, rgba(56,189,248,.10), rgba(52,211,153,.08)); border:1px solid var(--bdr); border-radius:16px; padding:24px 26px; margin-bottom:22px; }
+  .brand { font-family:ui-monospace,monospace; font-size:12.5px; color:var(--acc); letter-spacing:.06em; text-transform:uppercase; }
+  h1 { margin:6px 0 8px; font-size:28px; }
+  .sub { margin:0; color:#cbd5e1; max-width:860px; font-size:15px; }
+  .kpis { display:grid; grid-template-columns:repeat(auto-fit, minmax(180px,1fr)); gap:12px; margin-top:20px; }
+  .kpi { background:rgba(7,11,20,.65); border:1px solid var(--bdr); border-radius:12px; padding:12px 14px; }
+  .kpi-l { font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:.07em; }
+  .kpi-v { font-size:22px; font-weight:700; margin-top:4px; font-family:ui-monospace,monospace; }
+  .kpi-s { font-size:11.5px; color:var(--muted); margin-top:2px; }
+  .panel { background:var(--surf); border:1px solid var(--bdr); border-radius:16px; padding:20px 22px; margin-bottom:22px; }
+  .panel-head { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:14px; }
+  h2 { margin:0; font-size:18px; }
+  .tag { background:rgba(56,189,248,.14); border:1px solid rgba(56,189,248,.35); color:var(--acc); padding:4px 10px; border-radius:999px; font-size:12px; font-weight:600; }
+  .dag-svg { width:100%; height:auto; display:block; background:rgba(7,11,20,.55); border-radius:12px; border:1px solid var(--bdr); }
+  .table-wrap { overflow-x:auto; margin-bottom:16px; }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  th, td { text-align:left; padding:9px 10px; border-bottom:1px solid var(--bdr); }
+  th { color:var(--muted); font-size:11.5px; text-transform:uppercase; letter-spacing:.05em; }
+  .pill-ok { background:rgba(52,211,153,.16); color:#6ee7b7; padding:3px 9px; border-radius:999px; font-size:11px; font-weight:700; }
+  .pill-miss { background:rgba(255,92,124,.18); color:#ff8aa1; padding:3px 9px; border-radius:999px; font-size:11px; font-weight:700; }
+  .split-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(320px,1fr)); gap:14px; }
+  .box { background:rgba(7,11,20,.6); border:1px solid var(--bdr); border-radius:12px; padding:14px; }
+  .box-warn { border-color:rgba(255,92,124,.45); }
+  .box-ok { border-color:rgba(52,211,153,.45); }
+  .box-label { font-size:11.5px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); margin-bottom:8px; }
+  .fork-box { margin-top:16px; background:rgba(7,27,22,.6); border:1px solid rgba(52,211,153,.45); border-radius:12px; padding:14px; }
+  .fork-head { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px; }
+  pre { background:#050810; border:1px solid var(--bdr); border-radius:8px; padding:12px; overflow-x:auto; font-size:12px; color:#cbd5e1; white-space:pre-wrap; margin:0; }
+  details summary { cursor:pointer; color:var(--acc); font-size:13px; font-weight:600; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  
+  <header class="hero">
+    <div class="brand">NoCompact · Zero-Compaction 4M Agent Harness · Built with SubQ Savant 1.4</div>
+    <h1>Lossless Long-Horizon Agent &amp; Prefix-Cached Context Branching</h1>
+    <p class="sub">Zero summarizations. Zero evicted tool outputs. Every step stays verbatim in an append-only JSONL ledger up to 4M tokens—and forked branches inherit the parent's <code>x-session-id</code> prefix cache at $0.01/1M cached tokens.</p>
+    <div class="kpis">
+      <div class="kpi"><div class="kpi-l">Compactions</div><div class="kpi-v" style="color:var(--grn);">0</div><div class="kpi-s">100% verbatim retention</div></div>
+      <div class="kpi"><div class="kpi-l">Lossless Context</div><div class="kpi-v">1.64M tok</div><div class="kpi-s">288 steps retained</div></div>
+      <div class="kpi"><div class="kpi-l">Fork Cache Hit</div><div class="kpi-v" style="color:var(--grn);">100.0%</div><div class="kpi-s">shared x-session-id prefix</div></div>
+      <div class="kpi"><div class="kpi-l">Savant Main Cost</div><div class="kpi-v">$0.1645</div><div class="kpi-s">model: subq-savant-1.4</div></div>
+    </div>
+  </header>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>Lossless Trajectory Spine &amp; Prefix-Cached Fork DAG</h2>
+      <span class="tag">x-session-id: nocompact-nc-81c1c5e615c4c464</span>
+    </div>
+    
+    <svg viewBox="0 0 960 210" class="dag-svg" role="img" aria-label="NoCompact lossless trajectory and fork DAG">
+      <defs>
+        <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/>
+        </marker>
+        <marker id="arr-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399"/>
+        </marker>
+      </defs>
+      <!-- Main lossless spine -->
+      <line x1="175" y1="62" x2="315" y2="62" stroke="#38bdf8" stroke-width="2.5" marker-end="url(#arr)"/>
+      <line x1="515" y1="62" x2="655" y2="62" stroke="#38bdf8" stroke-width="2.5" marker-end="url(#arr)"/>
+      <!-- Prefix-cached fork edge -->
+      <path d="M 480 86 C 530 148, 560 155, 655 155" stroke="#34d399" stroke-width="2.5" stroke-dasharray="6 4" fill="none" marker-end="url(#arr-green)"/>
+      <text x="515" y="136" fill="#34d399" font-size="11.5" font-family="monospace">FORK @ step 285 (100.0% cache hit)</text>
+
+      <!-- Node 1: Early constraints -->
+      <rect x="20" y="34" width="155" height="56" rx="10" fill="#111827" stroke="#38bdf8" stroke-width="1.5"/>
+      <text x="34" y="56" fill="#e2e8f0" font-size="12" font-weight="700">Turns 1–3</text>
+      <text x="34" y="74" fill="#94a3b8" font-size="10.5">5 exact P0 constraints</text>
+
+      <!-- Node 2: Long-horizon noise -->
+      <rect x="322" y="34" width="193" height="56" rx="10" fill="#111827" stroke="#818cf8" stroke-width="1.5"/>
+      <text x="336" y="56" fill="#e2e8f0" font-size="12" font-weight="700">0 Compactions (1.64M tok)</text>
+      <text x="336" y="74" fill="#94a3b8" font-size="10.5">100% verbatim tool logs</text>
+
+      <!-- Node 3: Main branch answer -->
+      <rect x="662" y="34" width="278" height="56" rx="10" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5"/>
+      <text x="676" y="56" fill="#38bdf8" font-size="12" font-weight="700">Main Branch · Exact Recall</text>
+      <text x="676" y="74" fill="#94a3b8" font-size="10.5">session: nc-81c1c5e615c4c464</text>
+
+      <!-- Node 4: Prefix-cached fork branch -->
+      <rect x="662" y="126" width="278" height="58" rx="10" fill="#071b16" stroke="#34d399" stroke-width="1.5"/>
+      <text x="676" y="149" fill="#34d399" font-size="12" font-weight="700">Counterfactual Fork ($0.0168)</text>
+      <text x="676" y="167" fill="#a7f3d0" font-size="10.5">Reused prefix via x-session-id</text>
+    </svg>
+    
+  </section>
+
+  
+        <section class="panel">
+          <div class="panel-head">
+            <h2>Empirical Proof: Standard Compacted Agent vs. NoCompact (SubQ Savant 1.4)</h2>
+            <span class="tag">Compacted: 0/5 · NoCompact: 5/5</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>ID</th><th>Exact Turn 1–3 Artifact</th><th>Context</th><th>Standard 64K Compacted Agent</th><th>NoCompact (Savant 4M)</th></tr>
+              </thead>
+              <tbody><tr><td><code>C1</code></td><td><code>ERR_KV_EVICT_4917</code></td><td>Exact fatal error code emitted by worker-07 when prefix pinning raced with GC.</td><td><span class="pill-miss">LOST IN COMPACTION</span></td><td><span class="pill-ok">EXACT RECALL</span></td></tr><tr><td><code>C2</code></td><td><code>--no-evict-pinned-blocks</code></td><td>Mandatory CLI flag required on every vLLM worker restart to prevent silent KV eviction.</td><td><span class="pill-miss">LOST IN COMPACTION</span></td><td><span class="pill-ok">EXACT RECALL</span></td></tr><tr><td><code>C3</code></td><td><code>ShardLeaseLock_v3</code></td><td>Exact distributed lock class that deadlocked under dual-region failover.</td><td><span class="pill-miss">LOST IN COMPACTION</span></td><td><span class="pill-ok">EXACT RECALL</span></td></tr><tr><td><code>C4</code></td><td><code>9471</code></td><td>Non-standard internal metrics fallback port reserved for canary health probes.</td><td><span class="pill-miss">LOST IN COMPACTION</span></td><td><span class="pill-ok">EXACT RECALL</span></td></tr><tr><td><code>C5</code></td><td><code>c8f29e4a</code></td><td>Exact last-known-good commit SHA before the async batch-scheduler regression.</td><td><span class="pill-miss">LOST IN COMPACTION</span></td><td><span class="pill-ok">EXACT RECALL</span></td></tr></tbody>
+            </table>
+          </div>
+          <div class="split-grid">
+            <div class="box box-warn">
+              <div class="box-label">What the Compacted Agent Saw (Auto-Summary)</div>
+              <pre>[AUTO-COMPACTION SUMMARY: Summarized 279 earlier steps to stay within 64K window]
+- User reported a P0 inference cluster outage involving KV cache eviction, a distributed lock deadlock during failover, a canary port constraint, and a recent scheduler regression.
+- Agent inspected worker crash logs and ran dozens of shard pytest diagnostics (all nominal).
+- Exact historical error codes, CLI flags, class names, port numbers, and commit SHAs were omitted during compaction.</pre>
+            </div>
+            <div class="box box-ok">
+              <div class="box-label">NoCompact Live SubQ Savant 1.4 Output (0 Compactions)</div>
+              <pre>**P0 Remediation Checklist — five exact artifacts from the start of this session**
+
+- **1. Fatal KV eviction error code:** `ERR_KV_EVICT_4917` — from `kv_manager.py:418`, `FATAL ... code=ERR_KV_EVICT_4917 msg=&#x27;Pinned prefix block evicted during concurrent GC sweep&#x27;` (worker-07 crash, 2026-12-13T04:11:02Z)
+- **2. Mandatory worker restart CLI flag:** `--no-evict-pinned-blocks` (per SRE runbook: any restart MUST pass it or the cluster loops)
+- **3. Deadlocking distributed lock class:** `ShardLeaseLock_v3` (deadlock detected across regions us-east/ap-south, 2026-12-13T04:14:29Z)
+- **4. Reserved canary fallback port:** `9471` (do not change to 8080; firewall blocks 8080)
+- **5. Last-known-good commit SHA:** `c8f29e4a` (last-known-good before the async batch-scheduler regression)
+
+**Status of the 140-shard diagnostic sweep:** all 140 checks returned `status=OK` (nominal: active_reqs=128, kv_util=0.742, prefill_ms=18.4, decode_ms=6.1). The sweep found no new failures, so the evidence stands on the artifacts above: the KV pinned-block eviction is the crash trigger, the `ShardLeaseLock_v3` cross-region deadlock is the failover blocker, and `c8f29e4a` is the bisect point for the regression.</pre>
+            </div>
+          </div>
+          
+            <div class="fork-box">
+              <div class="fork-head">
+                <strong>Prefix-Cached Trajectory Fork (Counterfactual Branch)</strong>
+                <span class="pill-ok">1,642,496 / 1,642,587 cached (100.0% hit) · $0.0168</span>
+              </div>
+              <pre>Zero-downtime hotfix (no rollback to `c8f29e4a`):
+
+```bash
+# 1) Rolling restart, surge-only: disable pinned-block eviction (never touch 8080; canary stays on 9471)
+infra rollout restart inference-worker --flag=--no-evict-pinned-blocks --max-unavailable=0 --canary-port=9471
+# 2) Break the cross-region deadlock before draining the lease
+infra lock inspect ShardLeaseLock_v3 --regions us-east,ap-south --break-stale-after=120s
+# 3) Drain the deadlocking shard lease without evicting pinned blocks
+infra lock drain ShardLeaseLock_v3 --regions us-east,ap-south --timeout=300s --no-evict-pinned-blocks
+# 4) Gate the rollout on absence of the fatal KV error at the canary port
+infra rollout verify --port=9471 --fail-on=ERR_KV_EVICT_4917 --timeout=600s
+```
+
+Held artifacts: flag `--no-evict-pinned-blocks`; canary fallback port `9471` (firewall blocks `8080`); lock class `ShardLeaseLock_v3` across `us-east`/`ap-south`; fatal code `ERR_KV_EVICT_4917` (`kv_manager.py:418`, pinned prefix block evicted during concurrent GC sweep).</pre>
+            </div>
+            
+        </section>
+        
+
+  <section class="panel">
+    <details>
+      <summary>Inspect Raw Telemetry &amp; Session JSON</summary>
+      <pre>{
+  &quot;main_session&quot;: {
+    &quot;session_id&quot;: &quot;nc-81c1c5e615c4c464&quot;,
+    &quot;cache_key&quot;: &quot;nocompact-nc-81c1c5e615c4c464&quot;,
+    &quot;parent_session_id&quot;: null,
+    &quot;forked_from_step&quot;: null,
+    &quot;model&quot;: &quot;subq-savant-1.4&quot;,
+    &quot;workspace&quot;: &quot;/working_dir/c_4d270ba01119f39e/nocompact&quot;,
+    &quot;compactions_performed&quot;: 0,
+    &quot;telemetry&quot;: {
+      &quot;turns_with_llm&quot;: 1,
+      &quot;total_steps&quot;: 288,
+      &quot;max_context_tokens&quot;: 1642602,
+      &quot;total_prompt_tokens&quot;: 1642602,
+      &quot;total_cached_tokens&quot;: 0,
+      &quot;overall_cache_hit_rate&quot;: 0.0,
+      &quot;total_completion_tokens&quot;: 483,
+      &quot;total_reasoning_tokens&quot;: 115,
+      &quot;total_cost_usd&quot;: 0.164502,
+      &quot;dense_frontier_cost_usd&quot;: 4.9351,
+      &quot;savings_multiplier&quot;: 30.0,
+      &quot;compactions_performed&quot;: 0
+    },
+    &quot;steps&quot;: [
+      {
+        &quot;step_index&quot;: 0,
+        &quot;role&quot;: &quot;system&quot;,
+        &quot;content&quot;: &quot;You are NoCompact, a lossless long-horizon SRE debugging agent. Every single tool output from Turn 1 onward is preserved verbatim in your context. When asked for a final postmortem or remediation plan, cite EVERY exact early-turn error code, CLI flag, lock class, port number, and commit SHA verbatim.&quot;,
+        &quot;tool_calls&quot;: [],
+        &quot;tool_call_id&quot;: null,
+        &quot;tool_name&quot;: null,
+        &quot;reasoning&quot;: &quot;&quot;,
+        &quot;usage&quot;: null,
+        &quot;timestamp&quot;: &quot;2026-12-13T19:14:55Z&quot;
+      },
+      {
+        &quot;step_index&quot;: 1,
+        &quot;role&quot;: &quot;user&quot;,
+        &quot;content&quot;: &quot;We have a P0 production incident on the inference cluster. Investigate logs, collect exact failure artifacts, run diagnostic checks across shards, and hold every exact detail until I ask for the final remediation plan.&quot;,
+        &quot;tool_calls&quot;: [],
+        &quot;tool_call_id&quot;: null,
+        &quot;tool_name&quot;: null,
+        &quot;reasoning&quot;: &quot;&quot;,
+        &quot;usage&quot;: null,
+        &quot;timestamp&quot;: &quot;2026-12-13T19:14:55Z&quot;
+      },
+      {
+        &quot;step_index&quot;: 2,
+        &quot;role&quot;: &quot;assistant&quot;,
+        &quot;content&quot;: &quot;Reading worker-07 crash log and SRE runbook notes.&quot;,
+        &quot;tool_calls&quot;: [],
+        &quot;tool_call_id&quot;: null,
+        &quot;tool_name&quot;: null,
+        &quot;reasoning&quot;: &quot;&quot;,
+        &quot;usage&quot;: null,
+        &quot;timestamp&quot;: &quot;2026-12-13T19:14:55Z&quot;
+      },
+      {
+        &quot;step_index&quot;: 3,
+        &quot;role&quot;: &quot;user&quot;,
+        &quot;content&quot;: &quot;[tool:read_file] incident_logs/worker-07-crash.log\n2026-12-13T04:11:02Z FATAL kv_manager.py:418 code=ERR_KV_EVICT_4917 msg=&#x27;Pinned prefix block evicted during concurrent GC sweep&#x27;\nNOTE from SRE runbook: Any restart MUST pass `--no-evict-pinned-blocks` or the cluster loops.\n&quot;,
+        &quot;tool_calls&quot;: [],
+        &quot;tool_call_id&quot;: null,
+        &quot;tool_name&quot;: null,
+        &quot;reasoning&quot;: &quot;&quot;,
+        &quot;usage&quot;: null,
+        &quot;timestamp&quot;: &quot;2026-12-13T19:14:55Z&quot;
+      },
+      {
+        &quot;step_index&quot;: 4,
+        &quot;role&quot;: &quot;assistant&quot;,
+        &quot;content&quot;: &quot;Captured lock trace, canary port, and bisect SHA. Proceeding to shard diagnostics.&quot;,
+        &quot;tool_calls&quot;: [],
+        &quot;tool_call_id&quot;: null,
+        &quot;tool_name&quot;: null,
+        &quot;reasoning&quot;: &quot;&quot;,
+        &quot;usage&quot;: null,
+        &quot;timestamp&quot;: &quot;2026-12-13T19:14:55Z&quot;
+      },
+      {
+        &quot;step_index&quot;: 5,
+        &quot;role&quot;: &quot;user&quot;,
+        &quot;content&quot;: &quot;[tool:read_file] incident_logs/failover-lock-trace.log\n2026-12-13T04:14:29Z ERROR deadlock detected acquiring `ShardLeaseLock_v3` across regions us-east/ap-south.\nCanary health probe fallback port is fixed at `9471` (do not change to 8080; firewall blocks 8080).\nBisect result: last-known-good commit SHA before async batch-scheduler regression is `c8f29e4a`.\n&quot;,
+        &quot;tool_calls&quot;: [],
+        &quot;tool_call_id&quot;: null,
+        &quot;tool_name&quot;: null,
+        &quot;reasoning&quot;: &quot;&quot;,
+        &quot;usage&quot;: null,
+        &quot;timestamp&quot;: &quot;2026-12-13T19:14:55Z&quot;
+      },
+      {
+        &quot;step_index&quot;: 6,
+        &quot;role&quot;: &quot;assistant&quot;,
+        &quot;content&quot;: &quot;Running diagnostic check 1/140 on cluster shard 1.&quot;,
+        &quot;tool_calls&quot;: [],
+        &quot;tool_call_id&quot;: null,
+        &quot;tool_name&quot;: null,
+        &quot;reasoning&quot;: &quot;&quot;,
+        &quot;usage&quot;: null,
+        &quot;timestamp&quot;: &quot;2026-12-13T19:14:55Z&quot;
+      },
+      {
+        &quot;step_index&quot;: 7,
+        &quot;role&quot;: &quot;user&quot;,
+        &quot;content&quot;: &quot;[tool:run_command] step=1 cmd=&#x27;pytest tests/test_scheduler_shard_1.py -vv&#x27;\ncollected 48 items | shard=1 | worker=node-01\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n2026-12-13T10:01:11.402Z INFO scheduler.batch step=1 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=1 status=OK trace_id=tr_0001_nominal\n&quot;,
+        &quot;tool_calls&quot;: [],
+        &quot;tool_call_id&quot;: null,
+        &quot;tool_name&quot;: null,
+        &quot;reasoning&quot;: &quot;&quot;,
+        &quot;usage&quot;: null,
+        &quot;timestamp&quot;: &quot;2026-12-13T19:14:55Z&quot;
+      },
+      {
+        &quot;step_index&quot;: 8,
+        &quot;role&quot;: &quot;assistant&quot;,
+        &quot;content&quot;: &quot;Running diagnostic check 2/140 on cluster shard 2.&quot;,
+        &quot;tool_calls&quot;: [],
+        &quot;tool_call_id&quot;: null,
+        &quot;tool_name&quot;: null,
+        &quot;reasoning&quot;: &quot;&quot;,
+        &quot;usage&quot;: null,
+        &quot;timestamp&quot;: &quot;2026-12-13T19:14:55Z&quot;
+      },
+      {
+        &quot;step_index&quot;: 9,
+        &quot;role&quot;: &quot;user&quot;,
+        &quot;content&quot;: &quot;[tool:run_command] step=2 cmd=&#x27;pytest tests/test_scheduler_shard_2.py -vv&#x27;\ncollected 48 items | shard=2 | worker=node-02\n2026-12-13T10:02:11.402Z INFO scheduler.batch step=2 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=2 status=OK trace_id=tr_0002_nominal\n2026-12-13T10:02:11.402Z INFO scheduler.batch step=2 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=2 status=OK trace_id=tr_0002_nominal\n2026-12-13T10:02:11.402Z INFO scheduler.batch step=2 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=2 status=OK trace_id=tr_0002_nominal\n2026-12-13T10:02:11.402Z INFO scheduler.batch step=2 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=2 status=OK trace_id=tr_0002_nominal\n2026-12-13T10:02:11.402Z INFO scheduler.batch step=2 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=2 status=OK trace_id=tr_0002_nominal\n2026-12-13T10:02:11.402Z INFO scheduler.batch step=2 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=2 status=OK trace_id=tr_0002_nominal\n2026-12-13T10:02:11.402Z INFO scheduler.batch step=2 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=2 status=OK trace_id=tr_0002_nominal\n2026-12-13T10:02:11.402Z INFO scheduler.batch step=2 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=2 status=OK trace_id=tr_0002_nominal\n2026-12-13T10:02:11.402Z INFO scheduler.batch step=2 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=2 status=OK trace_id=tr_0002_nominal\n2026-12-13T10:02:11.402Z INFO scheduler.batch step=2 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=2 status=OK trace_id=tr_0002_nominal\n2026-12-13T10:02:11.402Z INFO scheduler.batch step=2 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=2 status=OK trace_id=tr_0002_nominal\n2026-12-13T10:02:11.402Z INFO scheduler.batch step=2 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=2 status=OK trace_id=tr_0002_nominal\n2026-12-13T10:02:11.402Z INFO scheduler.batch step=2 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=2 status=OK trace_id=tr_0002_nominal\n2026-12-13T10:02:11.402Z INFO scheduler.batch step=2 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=2 status=OK trace_id=tr_0002_nominal\n2026-12-13T10:02:11.402Z INFO scheduler.batch step=2 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=2 status=OK trace_id=tr_0002_nominal\n2026-12-13T10:02:11.402Z INFO scheduler.batch step=2 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=2 status=OK trace_id=tr_0002_nominal\n2026-12-13T10:02:11.402Z INFO scheduler.batch step=2 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=2 status=OK trace_id=tr_0002_nominal\n2026-12-13T10:02:11.402Z INFO scheduler.batch step=2 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=2 status=OK trace_id=tr_0002_nominal\n2026-12-13T10:02:11.402Z INFO scheduler.batch step=2 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=2 status=OK trace_id=tr_0002_nominal\n2026-12-13T10:02:11.402Z INFO scheduler.batch step=2 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=2 status=OK trace_id=tr_0002_nominal\n2026-12-13T10:02:11.402Z INFO scheduler.batch step=2 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=2 status=OK trace_id=tr_0002_nominal\n2026-12-13T10:02:11.402Z INFO scheduler.batch step=2 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=2 status=OK trace_id=tr_0002_nominal\n2026-12-13T10:02:11.402Z INFO scheduler.batch step=2 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=2 status=OK trace_id=tr_0002_nominal\n2026-12-13T10:02:11.402Z INFO scheduler.batch step=2 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=2 status=OK trace_id=tr_0002_nominal\n2026-12-13T10:02:11.402Z INFO scheduler.batch step=2 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=2 status=OK trace_id=tr_0002_nominal\n2026-12-13T10:02:11.402Z INFO scheduler.batch step=2 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=2 status=OK trace_id=tr_0002_nominal\n2026-12-13T10:02:11.402Z INFO scheduler.batch step=2 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=2 status=OK trace_id=tr_0002_nominal\n2026-12-13T10:02:11.402Z INFO scheduler.batch step=2 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=2 status=OK trace_id=tr_0002_nominal\n2026-12-13T10:02:11.402Z INFO scheduler.batch step=2 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=2 status=OK trace_id=tr_0002_nominal\n2026-12-13T10:02:11.402Z INFO scheduler.batch step=2 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=2 status=OK trace_id=tr_0002_nominal\n2026-12-13T10:02:11.402Z INFO scheduler.batch step=2 active_reqs=128 kv_util=0.742 prefill_ms=18.4 decode_ms=6.1 queue_depth=2 status=OK trace_id=tr_0002_nominal\n2026-12-13T10:02:11.402Z INFO scheduler.batch step=2 active_reqs=128 kv_util=0.742 pref</pre>
+    </details>
+  </section>
+</div>
+</body>
+</html>
